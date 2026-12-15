@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Report an item — Campus Lost &amp; Found</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="report">
+
+  <header class="nav" id="nav"></header>
+
+  <main class="page">
+    <div class="wrap--narrow wrap">
+
+      <div class="page-head">
+        <h1>Report an item</h1>
+        <p>Give as much detail as you can. A clear title, the location and a photo make a match far more likely.</p>
+      </div>
+
+      <div id="loginGate" hidden>
+        <div class="panel">
+          <div class="panel__body">
+            <div class="notice notice--warn">
+              <b>You need an account to post.</b>
+              <span>Logging in means you can manage your own posts and receive claims.</span>
+            </div>
+            <div class="form-actions" style="margin-top:1rem">
+              <a class="btn btn--primary" id="gateLogin" href="login.html">Log in</a>
+              <a class="btn btn--ghost" id="gateRegister" href="login.html?mode=register">Create an account</a>
+              <a class="btn btn--ghost" href="index.html">Back to browse</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <form class="panel" id="reportForm" novalidate hidden>
+        <div class="panel__head">
+          <h2>Item details</h2>
+          <span class="spacer"></span>
+          <span class="small muted" id="postingAs"></span>
+        </div>
+        <div class="panel__body">
+
+          <div class="field">
+            <span class="label">Is this an item you lost or found? <span class="req">*</span></span>
+            <div class="choice-row" role="radiogroup" aria-label="Listing type">
+              <label class="choice">
+                <input type="radio" name="type" value="lost" id="typeLost">
+                <span class="choice__dot" aria-hidden="true"></span>
+                <span class="choice__text"><b>I lost this item</b>Ask the campus to keep an eye out for it.</span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="type" value="found" id="typeFound">
+                <span class="choice__dot" aria-hidden="true"></span>
+                <span class="choice__text"><b>I found this item</b>Help return it to its owner.</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="title">Title <span class="req">*</span></label>
+            <input id="title" name="title" type="text" maxlength="90" required
+                   placeholder="e.g. Black iPhone 13 with a blue case">
+            <p class="hint">Be specific — brand, colour and any distinguishing marks.</p>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="category">Category <span class="req">*</span></label>
+              <select id="category" name="category" required></select>
+            </div>
+            <div class="field">
+              <label for="location">Location <span class="req">*</span></label>
+              <select id="location" name="location" required></select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="date" id="dateLabel">Date lost <span class="req">*</span></label>
+            <input id="date" name="date" type="date" required>
+            <p class="hint">Best estimate is fine.</p>
+          </div>
+
+          <div class="field">
+            <label for="description">Description <span class="req">*</span></label>
+            <textarea id="description" name="description" maxlength="1200" required
+                      placeholder="Where exactly did you last see it? What does it look like? Anything written on it?"></textarea>
+            <p class="hint"><span id="descCount">0</span>/1200 characters</p>
+          </div>
+
+          <div class="field">
+            <span class="label">Photo <span class="muted" style="font-weight:400">(optional)</span></span>
+            <label class="uploader" id="uploader" for="photoInput">
+              <input id="photoInput" type="file" accept="image/*">
+              <div id="uploaderIdle">
+                <div class="uploader__icon" aria-hidden="true">&#128247;</div>
+                <div class="uploader__title">Click to add a photo</div>
+                <div class="uploader__hint">JPG or PNG — images are resized automatically</div>
+              </div>
+              <div id="uploaderPreview" class="uploader__preview" hidden>
+                <img id="previewImg" alt="Preview of the photo you selected">
+                <button type="button" class="uploader__remove" id="removePhoto" aria-label="Remove photo">&times;</button>
+              </div>
+            </label>
+          </div>
+
+          <hr class="divider">
+
+          <h3 style="margin-bottom:.9rem">How should people reach you?</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label for="contactEmail">Contact email <span class="req">*</span></label>
+              <input id="contactEmail" name="contactEmail" type="email" required>
+            </div>
+            <div class="field">
+              <label for="contactPhone">Phone <span class="muted" style="font-weight:400">(optional)</span></label>
+              <input id="contactPhone" name="contactPhone" type="tel" maxlength="30" placeholder="+1 555 0100">
+            </div>
+          </div>
+          <p class="hint">Your contact details are only shown to signed-in members of the campus.</p>
+
+          <div class="notice notice--info" style="margin-top:1.2rem">
+            <b>Tip:</b>
+            <span>Never hand over a valuable item without confirming ownership — ask the claimant to describe a detail that isn't in this post.</span>
+          </div>
+
+          <div id="formError" class="error-text" role="alert" hidden></div>
+
+          <div class="form-actions">
+            <button class="btn btn--primary" type="submit" id="submitBtn">Publish listing</button>
+            <a class="btn btn--ghost" href="index.html">Cancel</a>
+          </div>
+
+        </div>
+      </form>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <span>&copy; <span id="year"></span> Campus Lost &amp; Found</span>
+      <span>Report valuables to Campus Safety as well.</span>
+    </div>
+  </footer>
+
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/report.js"></script>
+</body>
+</html>

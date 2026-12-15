@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in — Campus Lost &amp; Found</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="login">
+
+  <header class="nav" id="nav"></header>
+
+  <main class="page">
+    <div class="wrap--tight wrap">
+
+      <div class="panel" style="margin-top:1rem">
+        <div class="panel__head" style="justify-content:center">
+          <h1 id="authTitle" style="font-size:1.35rem">Welcome back</h1>
+        </div>
+
+        <div class="panel__body">
+
+          <div class="filter-chips" style="margin-bottom:1.25rem" role="tablist">
+            <button type="button" class="chip" id="tabLogin" role="tab" aria-selected="true">Log in</button>
+            <button type="button" class="chip" id="tabRegister" role="tab" aria-selected="false">Create account</button>
+          </div>
+
+          <form id="authForm" novalidate>
+            <div class="field" id="nameField" hidden>
+              <label for="name">Full name</label>
+              <input id="name" type="text" autocomplete="name" placeholder="Alex Rivera">
+            </div>
+
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" type="email" autocomplete="email" placeholder="you@campus.edu" required>
+            </div>
+
+            <div class="field">
+              <label for="password">Password</label>
+              <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+              <p class="hint" id="passwordHint" hidden>At least 6 characters.</p>
+            </div>
+
+            <div id="authError" class="error-text" role="alert" hidden></div>
+
+            <button class="btn btn--primary btn--block" type="submit" id="authSubmit" style="margin-top:.4rem">
+              Log in
+            </button>
+          </form>
+
+          <p class="small muted" style="margin-top:1rem;text-align:center" id="authSwitch">
+            New here? <a href="#" id="switchLink">Create an account</a>
+          </p>
+
+        </div>
+      </div>
+
+      <div class="demo-note">
+        <strong>Demo accounts</strong><br>
+        Moderator: <code>admin@campus.edu</code> / <code>admin123</code><br>
+        Student: <code>maya@campus.edu</code> / <code>student123</code>
+      </div>
+
+      <p class="small" style="text-align:center;margin-top:1.25rem">
+        <a href="index.html">&larr; Continue browsing without an account</a>
+      </p>
+
+    </div>
+  </main>
+
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>
