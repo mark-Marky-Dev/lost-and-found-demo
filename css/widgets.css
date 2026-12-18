@@ -1,0 +1,195 @@
+/* Campus Lost & Found ? tables, empty states, toasts, misc */
+/* --------------------------------------------------------------- table */
+
+.table-wrap {
+  overflow-x: auto;
+}
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+}
+table.data th {
+  text-align: left;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  font-weight: 700;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--line);
+  background: #fbfdff;
+  white-space: nowrap;
+}
+table.data td {
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: middle;
+}
+table.data tr:last-child td {
+  border-bottom: 0;
+}
+table.data tbody tr:hover {
+  background: #fbfdff;
+}
+table.data .nowrap {
+  white-space: nowrap;
+}
+.table-actions {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+/* --------------------------------------------------------------- empty */
+
+.empty {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--muted);
+}
+.empty__icon {
+  font-size: 2.2rem;
+}
+.empty h3 {
+  color: var(--ink);
+  margin: 0.6rem 0 0.3rem;
+  font-size: 1.05rem;
+}
+.empty p {
+  font-size: 0.9rem;
+}
+.empty .btn {
+  margin-top: 1rem;
+}
+
+/* -------------------------------------------------------------- toasts */
+
+.toasts {
+  position: fixed;
+  z-index: 200;
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: min(360px, calc(100vw - 2rem));
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.87rem;
+  font-weight: 500;
+  box-shadow: var(--shadow);
+  animation: toast-in 0.22s ease both;
+}
+.toast.is-out {
+  animation: toast-out 0.24s ease both;
+}
+.toast__dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--blue-600);
+}
+.toast--ok .toast__dot {
+  background: var(--green);
+}
+.toast--warn .toast__dot {
+  background: var(--amber);
+}
+.toast--err .toast__dot {
+  background: var(--red);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* --------------------------------------------------------------- misc */
+
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: 0.84rem;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.divider {
+  height: 1px;
+  background: var(--line-soft);
+  margin-block: 1.25rem;
+  border: 0;
+}
+.kv {
+  display: grid;
+  gap: 0.55rem;
+  font-size: 0.88rem;
+}
+.kv div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.kv dt {
+  color: var(--muted);
+}
+.kv dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.page-head {
+  margin-bottom: 1.6rem;
+}
+.page-head h1 {
+  font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2rem);
+}
+.page-head p {
+  color: var(--muted);
+  margin-top: 0.4rem;
+  max-width: 62ch;
+}
+
+.demo-note {
+  margin-top: 1.5rem;
+  padding: 0.8rem 1rem;
+  background: #fbfdff;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.demo-note code {
+  background: var(--blue-50);
+  color: var(--blue-900);
+  padding: 0.1rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.8rem;
+}

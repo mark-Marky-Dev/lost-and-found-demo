@@ -9,7 +9,7 @@
 
   var state = {
     q: '',
-    type: '',        // '' | 'lost' | 'found'
+    type: '', // '' | 'lost' | 'found'
     category: '',
     status: '',
     sort: 'newest'
@@ -54,11 +54,13 @@
 
   function matches(item, query) {
     if (!query) return true;
-    var hay = [item.title, item.description, item.location, item.category, item.ownerName]
-      .join(' ').toLowerCase();
-    return query.toLowerCase().split(/\s+/).every(function (word) {
-      return hay.indexOf(word) >= 0;
-    });
+    var hay = [item.title, item.description, item.location, item.category, item.ownerName].join(' ').toLowerCase();
+    return query
+      .toLowerCase()
+      .split(/\s+/)
+      .every(function (word) {
+        return hay.indexOf(word) >= 0;
+      });
   }
 
   function applyFilters() {
@@ -71,10 +73,14 @@
 
     list.sort(function (a, b) {
       switch (state.sort) {
-        case 'oldest':    return new Date(a.createdAt) - new Date(b.createdAt);
-        case 'date-desc': return String(b.date).localeCompare(String(a.date));
-        case 'title':     return a.title.localeCompare(b.title);
-        default:          return new Date(b.createdAt) - new Date(a.createdAt);
+        case 'oldest':
+          return new Date(a.createdAt) - new Date(b.createdAt);
+        case 'date-desc':
+          return String(b.date).localeCompare(String(a.date));
+        case 'title':
+          return a.title.localeCompare(b.title);
+        default:
+          return new Date(b.createdAt) - new Date(a.createdAt);
       }
     });
 
@@ -85,14 +91,17 @@
 
   function renderStats() {
     var all = LF.visibleItems();
-    var lost = all.filter(function (i) { return i.type === 'lost'; }).length;
-    var found = all.filter(function (i) { return i.type === 'found'; }).length;
-    var returned = all.filter(function (i) { return i.status === 'resolved'; }).length;
+    var lost = all.filter(function (i) {
+      return i.type === 'lost';
+    }).length;
+    var found = all.filter(function (i) {
+      return i.type === 'found';
+    }).length;
+    var returned = all.filter(function (i) {
+      return i.status === 'resolved';
+    }).length;
 
-    el.stats.innerHTML =
-      stat(returned, 'items returned') +
-      stat(lost, 'lost reports') +
-      stat(found, 'found reports');
+    el.stats.innerHTML = stat(returned, 'items returned') + stat(lost, 'lost reports') + stat(found, 'found reports');
 
     function stat(value, label) {
       return '<div class="hero__stat"><b>' + value + '</b>' + label + '</div>';
@@ -103,16 +112,35 @@
     var all = LF.visibleItems();
     var counts = {
       '': all.length,
-      lost: all.filter(function (i) { return i.type === 'lost'; }).length,
-      found: all.filter(function (i) { return i.type === 'found'; }).length
+      lost: all.filter(function (i) {
+        return i.type === 'lost';
+      }).length,
+      found: all.filter(function (i) {
+        return i.type === 'found';
+      }).length
     };
-    var options = [['', 'All items'], ['lost', 'Lost'], ['found', 'Found']];
+    var options = [
+      ['', 'All items'],
+      ['lost', 'Lost'],
+      ['found', 'Found']
+    ];
 
-    el.chips.innerHTML = options.map(function (opt) {
-      return '<button type="button" class="chip" data-type="' + opt[0] + '"' +
-        ' aria-pressed="' + (state.type === opt[0] ? 'true' : 'false') + '">' +
-        opt[1] + '<span class="chip__count">' + counts[opt[0]] + '</span></button>';
-    }).join('');
+    el.chips.innerHTML = options
+      .map(function (opt) {
+        return (
+          '<button type="button" class="chip" data-type="' +
+          opt[0] +
+          '"' +
+          ' aria-pressed="' +
+          (state.type === opt[0] ? 'true' : 'false') +
+          '">' +
+          opt[1] +
+          '<span class="chip__count">' +
+          counts[opt[0]] +
+          '</span></button>'
+        );
+      })
+      .join('');
 
     el.chips.querySelectorAll('[data-type]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -131,8 +159,8 @@
     if (state.status) bits.push(state.status === 'resolved' ? 'returned' : state.status);
 
     if (bits.length) {
-      el.summary.textContent = list.length + ' of ' + total + ' listing' +
-        (total === 1 ? '' : 's') + ' — ' + bits.join(', ');
+      el.summary.textContent =
+        list.length + ' of ' + total + ' listing' + (total === 1 ? '' : 's') + ' — ' + bits.join(', ');
     } else {
       el.summary.textContent = total + ' listing' + (total === 1 ? '' : 's') + ' on the board';
     }
@@ -142,21 +170,32 @@
     var hasFilters = state.q || state.type || state.category || state.status;
     el.empty.innerHTML =
       '<div class="empty">' +
-        '<div class="empty__icon">' + (hasFilters ? '&#128269;' : '&#128230;') + '</div>' +
-        '<h3>' + (hasFilters ? 'No listings match those filters' : 'The board is empty') + '</h3>' +
-        '<p>' + (hasFilters
-          ? 'Try a different keyword, or clear the filters to see everything.'
-          : 'Be the first to post a lost or found item.') + '</p>' +
-        (hasFilters
-          ? '<button type="button" class="btn btn--ghost" id="clearFilters">Clear filters</button>'
-          : '<a class="btn btn--primary" href="report.html?type=lost">Report an item</a>') +
+      '<div class="empty__icon">' +
+      (hasFilters ? '&#128269;' : '&#128230;') +
+      '</div>' +
+      '<h3>' +
+      (hasFilters ? 'No listings match those filters' : 'The board is empty') +
+      '</h3>' +
+      '<p>' +
+      (hasFilters
+        ? 'Try a different keyword, or clear the filters to see everything.'
+        : 'Be the first to post a lost or found item.') +
+      '</p>' +
+      (hasFilters
+        ? '<button type="button" class="btn btn--ghost" id="clearFilters">Clear filters</button>'
+        : '<a class="btn btn--primary" href="report.html?type=lost">Report an item</a>') +
       '</div>';
 
     var clear = document.getElementById('clearFilters');
     if (clear) {
       clear.addEventListener('click', function () {
-        state.q = ''; state.type = ''; state.category = ''; state.status = '';
-        el.q.value = ''; el.category.value = ''; el.status.value = '';
+        state.q = '';
+        state.type = '';
+        state.category = '';
+        state.status = '';
+        el.q.value = '';
+        el.category.value = '';
+        el.status.value = '';
         el.heroQuery.value = '';
         render();
       });
@@ -192,7 +231,8 @@
     UI.renderNav();
     document.getElementById('year').textContent = new Date().getFullYear();
 
-    el.category.innerHTML = '<option value="">All categories</option>' +
+    el.category.innerHTML =
+      '<option value="">All categories</option>' +
       LF.CATEGORIES.map(function (c) {
         return '<option value="' + UI.esc(c) + '">' + UI.esc(c) + '</option>';
       }).join('');
@@ -207,7 +247,9 @@
       if (e.target === el.sort) state.sort = e.target.value;
       render();
     });
-    el.filters.addEventListener('submit', function (e) { e.preventDefault(); });
+    el.filters.addEventListener('submit', function (e) {
+      e.preventDefault();
+    });
 
     el.heroSearch.addEventListener('submit', function (e) {
       e.preventDefault();

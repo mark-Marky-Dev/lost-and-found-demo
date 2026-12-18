@@ -1,0 +1,150 @@
+/* Campus Lost & Found ? top navigation */
+/* ---------------------------------------------------------------- nav */
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.nav__inner {
+  width: min(1160px, 100% - 2.5rem);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 64px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink);
+  font-size: 0.98rem;
+  letter-spacing: -0.01em;
+}
+.brand:hover {
+  text-decoration: none;
+}
+.brand__mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, var(--blue-500), var(--blue-700));
+  color: #fff;
+  box-shadow: 0 6px 14px -6px rgba(37, 99, 235, 0.75);
+}
+.brand__text {
+  white-space: nowrap;
+}
+.brand__text b {
+  font-weight: 700;
+}
+
+.nav__links {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+.nav__link {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.45rem 0.7rem;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+.nav__link:hover {
+  background: var(--blue-50);
+  color: var(--blue-700);
+  text-decoration: none;
+}
+.nav__link[aria-current='page'] {
+  background: var(--blue-50);
+  color: var(--blue-700);
+  font-weight: 600;
+}
+.nav__divider {
+  width: 1px;
+  height: 22px;
+  background: var(--line);
+  margin-inline: 0.35rem;
+}
+
+.nav__user {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.nav__userinfo {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  font-size: 0.85rem;
+}
+.nav__userinfo a {
+  color: var(--ink);
+  font-weight: 600;
+}
+.linkbtn {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-align: left;
+}
+.linkbtn:hover {
+  color: var(--red);
+  text-decoration: underline;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--blue-100);
+  color: var(--blue-700);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.avatar:hover {
+  text-decoration: none;
+  background: var(--blue-200);
+}
+.avatar--lg {
+  width: 48px;
+  height: 48px;
+  font-size: 1rem;
+}
+
+.nav__toggle {
+  display: none;
+  margin-left: auto;
+  width: 40px;
+  height: 36px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.nav__toggle span:not(.sr-only) {
+  display: block;
+  height: 2px;
+  background: var(--ink-soft);
+  border-radius: 2px;
+}

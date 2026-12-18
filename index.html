@@ -1,91 +1,124 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Campus Lost &amp; Found — Reuniting students with their stuff</title>
-  <meta name="description" content="Report lost items, post things you found, and search the campus lost and found board.">
-  <link rel="stylesheet" href="css/styles.css">
-</head>
-<body data-page="browse">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Campus Lost &amp; Found — Reuniting students with their stuff</title>
+    <meta
+      name="description"
+      content="Report lost items, post things you found, and search the campus lost and found board."
+    />
+    <meta property="og:title" content="Campus Lost &amp; Found" />
+    <meta
+      property="og:description"
+      content="Report lost items, post things you found, and search the campus lost and found board."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Campus Lost &amp; Found" />
+    <meta property="og:image" content="https://mark-marky-dev.github.io/lost-and-found-demo/og-image.svg" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/nav.css" />
+    <link rel="stylesheet" href="css/buttons.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/forms.css" />
+    <link rel="stylesheet" href="css/cards.css" />
+    <link rel="stylesheet" href="css/detail.css" />
+    <link rel="stylesheet" href="css/widgets.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body data-page="browse">
+    <header class="nav" id="nav"></header>
 
-  <header class="nav" id="nav"></header>
+    <main class="page">
+      <div class="wrap">
+        <section class="hero">
+          <span class="hero__eyebrow">Campus-wide lost &amp; found</span>
+          <h1>Lost something on campus? Let's get it back.</h1>
+          <p>
+            Report what you lost, post what you found, and search a single board that the whole campus can see. Most
+            items are reunited within a few days.
+          </p>
 
-  <main class="page">
-    <div class="wrap">
+          <form class="hero__search" id="heroSearch" role="search">
+            <label class="sr-only" for="heroQuery">Search lost and found items</label>
+            <input
+              id="heroQuery"
+              type="search"
+              name="q"
+              placeholder="Try “iPhone”, “keys”, “blue hoodie”…"
+              autocomplete="off"
+            />
+            <button class="btn btn--primary" type="submit">Search</button>
+          </form>
 
-      <section class="hero">
-        <span class="hero__eyebrow">Campus-wide lost &amp; found</span>
-        <h1>Lost something on campus? Let's get it back.</h1>
-        <p>
-          Report what you lost, post what you found, and search a single board
-          that the whole campus can see. Most items are reunited within a few days.
-        </p>
+          <div class="hero__stats" id="heroStats"></div>
+        </section>
 
-        <form class="hero__search" id="heroSearch" role="search">
-          <label class="sr-only" for="heroQuery">Search lost and found items</label>
-          <input id="heroQuery" type="search" name="q" placeholder="Try “iPhone”, “keys”, “blue hoodie”…" autocomplete="off">
-          <button class="btn btn--primary" type="submit">Search</button>
+        <div class="section-head" style="margin-top: 2.4rem">
+          <div>
+            <h2>Browse the board</h2>
+            <p id="resultSummary">Loading listings…</p>
+          </div>
+          <a class="btn btn--soft btn--sm spacer" href="report.html?type=lost">+ Report an item</a>
+        </div>
+
+        <form class="filters" id="filters" role="search">
+          <div class="filters__search">
+            <span aria-hidden="true">&#128269;</span>
+            <label class="sr-only" for="q">Search</label>
+            <input
+              id="q"
+              type="search"
+              name="q"
+              placeholder="Search title, description or location"
+              autocomplete="off"
+            />
+          </div>
+          <div>
+            <label class="sr-only" for="category">Category</label>
+            <select id="category" name="category"></select>
+          </div>
+          <div>
+            <label class="sr-only" for="status">Status</label>
+            <select id="status" name="status">
+              <option value="">Any status</option>
+              <option value="open">Open</option>
+              <option value="claimed">Claimed</option>
+              <option value="resolved">Returned</option>
+            </select>
+          </div>
+          <div>
+            <label class="sr-only" for="sort">Sort</label>
+            <select id="sort" name="sort">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="date-desc">Most recent date</option>
+              <option value="title">Title A–Z</option>
+            </select>
+          </div>
         </form>
 
-        <div class="hero__stats" id="heroStats"></div>
-      </section>
+        <div class="filter-chips" id="typeChips" role="group" aria-label="Filter by listing type"></div>
 
-      <div class="section-head" style="margin-top:2.4rem">
-        <div>
-          <h2>Browse the board</h2>
-          <p id="resultSummary">Loading listings…</p>
-        </div>
-        <a class="btn btn--soft btn--sm spacer" href="report.html?type=lost">+ Report an item</a>
+        <div class="cards" id="cards" aria-live="polite"></div>
+        <div id="emptyState"></div>
       </div>
+    </main>
 
-      <form class="filters" id="filters" role="search">
-        <div class="filters__search">
-          <span aria-hidden="true">&#128269;</span>
-          <label class="sr-only" for="q">Search</label>
-          <input id="q" type="search" name="q" placeholder="Search title, description or location" autocomplete="off">
-        </div>
-        <div>
-          <label class="sr-only" for="category">Category</label>
-          <select id="category" name="category"></select>
-        </div>
-        <div>
-          <label class="sr-only" for="status">Status</label>
-          <select id="status" name="status">
-            <option value="">Any status</option>
-            <option value="open">Open</option>
-            <option value="claimed">Claimed</option>
-            <option value="resolved">Returned</option>
-          </select>
-        </div>
-        <div>
-          <label class="sr-only" for="sort">Sort</label>
-          <select id="sort" name="sort">
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-            <option value="date-desc">Most recent date</option>
-            <option value="title">Title A–Z</option>
-          </select>
-        </div>
-      </form>
+    <footer class="site-footer">
+      <div class="wrap site-footer__inner">
+        <span>&copy; <span id="year"></span> Campus Lost &amp; Found — a student project.</span>
+        <span>Found something valuable? Hand it to Campus Safety first.</span>
+      </div>
+    </footer>
 
-      <div class="filter-chips" id="typeChips" role="group" aria-label="Filter by listing type"></div>
-
-      <div class="cards" id="cards" aria-live="polite"></div>
-      <div id="emptyState"></div>
-
-    </div>
-  </main>
-
-  <footer class="site-footer">
-    <div class="wrap site-footer__inner">
-      <span>&copy; <span id="year"></span> Campus Lost &amp; Found — a student project.</span>
-      <span>Found something valuable? Hand it to Campus Safety first.</span>
-    </div>
-  </footer>
-
-  <script src="js/store.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/browse.js"></script>
-</body>
+    <script src="js/store-utils.js"></script>
+    <script src="js/seed-data.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/store-items.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/browse.js"></script>
+  </body>
 </html>

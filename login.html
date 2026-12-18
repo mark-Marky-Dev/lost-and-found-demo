@@ -1,76 +1,95 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Log in — Campus Lost &amp; Found</title>
-  <link rel="stylesheet" href="css/styles.css">
-</head>
-<body data-page="login">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Log in — Campus Lost &amp; Found</title>
+    <meta name="description" content="Log in or create an account to post lost and found items and manage claims." />
+    <meta property="og:title" content="Log in — Campus Lost &amp; Found" />
+    <meta
+      property="og:description"
+      content="Log in or create an account to post lost and found items and manage claims."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Campus Lost &amp; Found" />
+    <meta property="og:image" content="https://mark-marky-dev.github.io/lost-and-found-demo/og-image.svg" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/nav.css" />
+    <link rel="stylesheet" href="css/buttons.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/forms.css" />
+    <link rel="stylesheet" href="css/cards.css" />
+    <link rel="stylesheet" href="css/detail.css" />
+    <link rel="stylesheet" href="css/widgets.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body data-page="login">
+    <header class="nav" id="nav"></header>
 
-  <header class="nav" id="nav"></header>
-
-  <main class="page">
-    <div class="wrap--tight wrap">
-
-      <div class="panel" style="margin-top:1rem">
-        <div class="panel__head" style="justify-content:center">
-          <h1 id="authTitle" style="font-size:1.35rem">Welcome back</h1>
-        </div>
-
-        <div class="panel__body">
-
-          <div class="filter-chips" style="margin-bottom:1.25rem" role="tablist">
-            <button type="button" class="chip" id="tabLogin" role="tab" aria-selected="true">Log in</button>
-            <button type="button" class="chip" id="tabRegister" role="tab" aria-selected="false">Create account</button>
+    <main class="page">
+      <div class="wrap--tight wrap">
+        <div class="panel" style="margin-top: 1rem">
+          <div class="panel__head" style="justify-content: center">
+            <h1 id="authTitle" style="font-size: 1.35rem">Welcome back</h1>
           </div>
 
-          <form id="authForm" novalidate>
-            <div class="field" id="nameField" hidden>
-              <label for="name">Full name</label>
-              <input id="name" type="text" autocomplete="name" placeholder="Alex Rivera">
+          <div class="panel__body">
+            <div class="filter-chips" style="margin-bottom: 1.25rem" role="tablist">
+              <button type="button" class="chip" id="tabLogin" role="tab" aria-selected="true">Log in</button>
+              <button type="button" class="chip" id="tabRegister" role="tab" aria-selected="false">
+                Create account
+              </button>
             </div>
 
-            <div class="field">
-              <label for="email">Email</label>
-              <input id="email" type="email" autocomplete="email" placeholder="you@campus.edu" required>
-            </div>
+            <form id="authForm" novalidate>
+              <div class="field" id="nameField" hidden>
+                <label for="name">Full name</label>
+                <input id="name" type="text" autocomplete="name" placeholder="Alex Rivera" />
+              </div>
 
-            <div class="field">
-              <label for="password">Password</label>
-              <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
-              <p class="hint" id="passwordHint" hidden>At least 6 characters.</p>
-            </div>
+              <div class="field">
+                <label for="email">Email</label>
+                <input id="email" type="email" autocomplete="email" placeholder="you@campus.edu" required />
+              </div>
 
-            <div id="authError" class="error-text" role="alert" hidden></div>
+              <div class="field">
+                <label for="password">Password</label>
+                <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+                <p class="hint" id="passwordHint" hidden>At least 6 characters.</p>
+              </div>
 
-            <button class="btn btn--primary btn--block" type="submit" id="authSubmit" style="margin-top:.4rem">
-              Log in
-            </button>
-          </form>
+              <div id="authError" class="error-text" role="alert" hidden></div>
 
-          <p class="small muted" style="margin-top:1rem;text-align:center" id="authSwitch">
-            New here? <a href="#" id="switchLink">Create an account</a>
-          </p>
+              <button class="btn btn--primary btn--block" type="submit" id="authSubmit" style="margin-top: 0.4rem">
+                Log in
+              </button>
+            </form>
 
+            <p class="small muted" style="margin-top: 1rem; text-align: center" id="authSwitch">
+              New here? <a href="#" id="switchLink">Create an account</a>
+            </p>
+          </div>
         </div>
+
+        <div class="demo-note">
+          <strong>Demo accounts</strong><br />
+          Moderator: <code>admin@campus.edu</code> / <code>admin123</code><br />
+          Student: <code>maya@campus.edu</code> / <code>student123</code>
+        </div>
+
+        <p class="small" style="text-align: center; margin-top: 1.25rem">
+          <a href="index.html">&larr; Continue browsing without an account</a>
+        </p>
       </div>
+    </main>
 
-      <div class="demo-note">
-        <strong>Demo accounts</strong><br>
-        Moderator: <code>admin@campus.edu</code> / <code>admin123</code><br>
-        Student: <code>maya@campus.edu</code> / <code>student123</code>
-      </div>
-
-      <p class="small" style="text-align:center;margin-top:1.25rem">
-        <a href="index.html">&larr; Continue browsing without an account</a>
-      </p>
-
-    </div>
-  </main>
-
-  <script src="js/store.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/login.js"></script>
-</body>
+    <script src="js/store-utils.js"></script>
+    <script src="js/seed-data.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/store-items.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/login.js"></script>
+  </body>
 </html>

@@ -30,11 +30,11 @@ Then visit <http://localhost:8000>.
 
 ## Demo accounts
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Moderator | `admin@campus.edu` | `admin123` |
-| Student | `maya@campus.edu` | `student123` |
-| Student | `daniel@campus.edu` | `student123` |
+| Role      | Email               | Password     |
+| --------- | ------------------- | ------------ |
+| Moderator | `admin@campus.edu`  | `admin123`   |
+| Student   | `maya@campus.edu`   | `student123` |
+| Student   | `daniel@campus.edu` | `student123` |
 
 Or register your own account on the **Create account** tab.
 
@@ -45,17 +45,17 @@ something to work with. **Admin → Settings → Reset demo data** restores it a
 
 ## What's included
 
-| Feature | Where |
-| --- | --- |
-| Browse, keyword search, category/status filters, sorting | `index.html` |
-| Report a lost item | `report.html?type=lost` |
-| Report a found item | `report.html?type=found` |
-| Photo upload with automatic resizing | `report.html` |
-| Item detail, contact details, claim form | `item.html?id=…` |
-| Approve / decline claims, mark as returned | item page, `account.html` |
-| My listings, claims received, claims sent | `account.html` |
-| Moderation queue, hide/delete, member roles, settings | `admin.html` |
-| Login / registration | `login.html` |
+| Feature                                                  | Where                     |
+| -------------------------------------------------------- | ------------------------- |
+| Browse, keyword search, category/status filters, sorting | `index.html`              |
+| Report a lost item                                       | `report.html?type=lost`   |
+| Report a found item                                      | `report.html?type=found`  |
+| Photo upload with automatic resizing                     | `report.html`             |
+| Item detail, contact details, claim form                 | `item.html?id=…`          |
+| Approve / decline claims, mark as returned               | item page, `account.html` |
+| My listings, claims received, claims sent                | `account.html`            |
+| Moderation queue, hide/delete, member roles, settings    | `admin.html`              |
+| Login / registration                                     | `login.html`              |
 
 ### Listing lifecycle
 
@@ -81,17 +81,36 @@ review queue first, visible only to its author and moderators.
 ├── login.html          Login / register
 ├── account.html        My posts and claims
 ├── admin.html          Moderation panel
+├── 404.html            Not-found page
+├── favicon.svg         Site icon
+├── og-image.svg        Social preview image
+├── robots.txt          Crawler rules
 ├── css/
-│   └── styles.css      All styling (design tokens at the top)
+│   ├── base.css        Design tokens + layout
+│   ├── nav.css         Top navigation
+│   ├── buttons.css     Button styles
+│   ├── components.css  Hero, panels, filters
+│   ├── forms.css       Forms and photo picker
+│   ├── cards.css       Listing cards
+│   ├── detail.css      Badges, item detail, lists, stats
+│   ├── widgets.css     Tables, empty states, toasts
+│   └── responsive.css  Media queries
 ├── js/
-│   ├── store.js        Data layer: localStorage, seed data, auth, claims
+│   ├── store-utils.js  Storage helpers, ids, demo password hashing
+│   ├── seed-data.js    Demo accounts and sample listings
+│   ├── store.js        Data layer core: auth + settings
+│   ├── store-items.js  Listings, claims, seeding
 │   ├── ui.js           Shared nav, cards, badges, toasts
 │   ├── browse.js       Search and filter logic
 │   ├── report.js       Form validation + image compression
+│   ├── item-views.js   Detail page fragments
 │   ├── item.js         Detail page and claim workflow
 │   ├── login.js        Auth screens
+│   ├── account-views.js Dashboard fragments
 │   ├── account.js      User dashboard
+│   ├── admin-views.js  Moderation panel fragments
 │   └── admin.js        Moderation panel
+├── package.json        Lint / format scripts and pinned dev tooling
 └── README.md
 ```
 
@@ -100,12 +119,12 @@ review queue first, visible only to its author and moderators.
 `js/store.js` is the only module that touches `localStorage`. Everything else
 calls `window.LF`. Storage keys are namespaced under `campuslf.*`.
 
-| Key | Contents |
-| --- | --- |
-| `campuslf.items.v1` | Listings, each with a `claims` array |
-| `campuslf.users.v1` | Accounts (salted password hash) |
-| `campuslf.session.v1` | Current user id |
-| `campuslf.settings.v1` | Board settings (`autoApprove`) |
+| Key                    | Contents                             |
+| ---------------------- | ------------------------------------ |
+| `campuslf.items.v1`    | Listings, each with a `claims` array |
+| `campuslf.users.v1`    | Accounts (salted password hash)      |
+| `campuslf.session.v1`  | Current user id                      |
+| `campuslf.settings.v1` | Board settings (`autoApprove`)       |
 
 To plug in a real backend later, replace the bodies of the `LF` functions that
 read and write items/users — the UI code does not need to change.
@@ -141,4 +160,14 @@ with bcrypt/argon2 on the server, and store photos in file storage rather than
   `aria-live` for toasts and `role="alert"` for form errors.
 
 To change the accent colour, edit `--blue-600` (and friends) at the top of
-`css/styles.css`.
+`css/base.css`.
+
+---
+
+## Tooling
+
+```bash
+npm install
+npm run lint
+npm run format:check
+```

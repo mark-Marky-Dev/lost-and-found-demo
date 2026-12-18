@@ -70,10 +70,14 @@
         return;
       }
       var reader = new FileReader();
-      reader.onerror = function () { reject(new Error('Could not read that file.')); };
+      reader.onerror = function () {
+        reject(new Error('Could not read that file.'));
+      };
       reader.onload = function () {
         var img = new Image();
-        img.onerror = function () { reject(new Error('Could not open that image.')); };
+        img.onerror = function () {
+          reject(new Error('Could not open that image.'));
+        };
         img.onload = function () {
           var scale = Math.min(1, MAX_EDGE / Math.max(img.width, img.height));
           var w = Math.round(img.width * scale);
@@ -85,7 +89,7 @@
           ctx.drawImage(img, 0, 0, w, h);
           try {
             resolve(canvas.toDataURL('image/jpeg', QUALITY));
-          } catch (err) {
+          } catch {
             reject(new Error('Could not process that image.'));
           }
         };
@@ -109,15 +113,17 @@
       UI.toast('That image is too large — please pick one under 12 MB.', 'err');
       return;
     }
-    compressImage(file).then(function (dataUrl) {
-      photoData = dataUrl;
-      el.previewImg.src = dataUrl;
-      el.uploaderPreview.hidden = false;
-      el.uploaderIdle.hidden = true;
-      UI.toast('Photo attached.', 'ok');
-    }).catch(function (err) {
-      UI.toast(err.message, 'err');
-    });
+    compressImage(file)
+      .then(function (dataUrl) {
+        photoData = dataUrl;
+        el.previewImg.src = dataUrl;
+        el.uploaderPreview.hidden = false;
+        el.uploaderIdle.hidden = true;
+        UI.toast('Photo attached.', 'ok');
+      })
+      .catch(function (err) {
+        UI.toast(err.message, 'err');
+      });
   }
 
   /* ----------------------------------------------------------- validation */
@@ -139,7 +145,10 @@
       return { field: el.date, message: 'The date cannot be in the future.' };
     }
     if (el.description.value.trim().length < 15) {
-      return { field: el.description, message: 'Please describe the item in a little more detail (at least 15 characters).' };
+      return {
+        field: el.description,
+        message: 'Please describe the item in a little more detail (at least 15 characters).'
+      };
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.contactEmail.value.trim())) {
       return { field: el.contactEmail, message: 'Please enter a valid contact email.' };
@@ -165,12 +174,14 @@
     el.form.hidden = false;
     el.postingAs.textContent = 'Posting as ' + user.name;
 
-    el.category.innerHTML = '<option value="">Choose a category…</option>' +
+    el.category.innerHTML =
+      '<option value="">Choose a category…</option>' +
       LF.CATEGORIES.map(function (c) {
         return '<option value="' + UI.esc(c) + '">' + UI.esc(c) + '</option>';
       }).join('');
 
-    el.location.innerHTML = '<option value="">Choose a location…</option>' +
+    el.location.innerHTML =
+      '<option value="">Choose a location…</option>' +
       LF.LOCATIONS.map(function (l) {
         return '<option value="' + UI.esc(l) + '">' + UI.esc(l) + '</option>';
       }).join('');
@@ -185,8 +196,12 @@
       el.category.value = params.get('category');
     }
 
-    el.typeLost.addEventListener('change', function () { setType('lost'); });
-    el.typeFound.addEventListener('change', function () { setType('found'); });
+    el.typeLost.addEventListener('change', function () {
+      setType('lost');
+    });
+    el.typeFound.addEventListener('change', function () {
+      setType('found');
+    });
 
     el.description.addEventListener('input', function () {
       el.descCount.textContent = el.description.value.length;

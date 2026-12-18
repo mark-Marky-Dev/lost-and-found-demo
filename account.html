@@ -1,30 +1,55 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My posts — Campus Lost &amp; Found</title>
-  <link rel="stylesheet" href="css/styles.css">
-</head>
-<body data-page="account">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My posts — Campus Lost &amp; Found</title>
+    <meta
+      name="description"
+      content="Manage your lost and found listings, review claims received and track claims you sent."
+    />
+    <meta property="og:title" content="My posts — Campus Lost &amp; Found" />
+    <meta
+      property="og:description"
+      content="Manage your lost and found listings, review claims received and track claims you sent."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Campus Lost &amp; Found" />
+    <meta property="og:image" content="https://mark-marky-dev.github.io/lost-and-found-demo/og-image.svg" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/nav.css" />
+    <link rel="stylesheet" href="css/buttons.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/forms.css" />
+    <link rel="stylesheet" href="css/cards.css" />
+    <link rel="stylesheet" href="css/detail.css" />
+    <link rel="stylesheet" href="css/widgets.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body data-page="account">
+    <header class="nav" id="nav"></header>
 
-  <header class="nav" id="nav"></header>
+    <main class="page">
+      <div class="wrap">
+        <div id="accountRoot"></div>
+      </div>
+    </main>
 
-  <main class="page">
-    <div class="wrap">
-      <div id="accountRoot"></div>
-    </div>
-  </main>
+    <footer class="site-footer">
+      <div class="wrap site-footer__inner">
+        <span>&copy; <span id="year"></span> Campus Lost &amp; Found</span>
+        <span>Keep your contact details up to date.</span>
+      </div>
+    </footer>
 
-  <footer class="site-footer">
-    <div class="wrap site-footer__inner">
-      <span>&copy; <span id="year"></span> Campus Lost &amp; Found</span>
-      <span>Keep your contact details up to date.</span>
-    </div>
-  </footer>
-
-  <script src="js/store.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/account.js"></script>
-</body>
+    <script src="js/store-utils.js"></script>
+    <script src="js/seed-data.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/store-items.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/account-views.js"></script>
+    <script src="js/account.js"></script>
+  </body>
 </html>

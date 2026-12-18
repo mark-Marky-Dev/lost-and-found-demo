@@ -82,10 +82,16 @@
       var signedIn = LF.currentUser();
       el.form.innerHTML =
         '<div class="notice notice--ok"><b>You are already logged in</b>' +
-        '<span>as ' + UI.esc(signedIn.name) + ' (' + UI.esc(signedIn.email) + ').</span></div>' +
+        '<span>as ' +
+        UI.esc(signedIn.name) +
+        ' (' +
+        UI.esc(signedIn.email) +
+        ').</span></div>' +
         '<div class="form-actions" style="flex-direction:column">' +
-          '<a class="btn btn--primary btn--block" href="' + UI.esc(nextUrl) + '">Continue</a>' +
-          '<button class="btn btn--ghost btn--block" type="button" id="switchAccount">Log out and switch account</button>' +
+        '<a class="btn btn--primary btn--block" href="' +
+        UI.esc(nextUrl) +
+        '">Continue</a>' +
+        '<button class="btn btn--ghost btn--block" type="button" id="switchAccount">Log out and switch account</button>' +
         '</div>';
       el.tabLogin.parentElement.hidden = true;
       el.switchLine.hidden = true;
@@ -97,8 +103,12 @@
       return;
     }
 
-    el.tabLogin.addEventListener('click', function () { setMode('login'); });
-    el.tabRegister.addEventListener('click', function () { setMode('register'); });
+    el.tabLogin.addEventListener('click', function () {
+      setMode('login');
+    });
+    el.tabRegister.addEventListener('click', function () {
+      setMode('register');
+    });
 
     el.form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -107,8 +117,16 @@
       var email = el.email.value.trim();
       var password = el.password.value;
 
-      if (!email) { showError('Please enter your email.'); el.email.focus(); return; }
-      if (!password) { showError('Please enter your password.'); el.password.focus(); return; }
+      if (!email) {
+        showError('Please enter your email.');
+        el.email.focus();
+        return;
+      }
+      if (!password) {
+        showError('Please enter your password.');
+        el.password.focus();
+        return;
+      }
 
       el.submit.disabled = true;
       var original = el.submit.textContent;
@@ -122,7 +140,9 @@
           LF.login(email, password);
           UI.toast('Logged in. Welcome back!', 'ok');
         }
-        setTimeout(function () { location.href = nextUrl; }, 400);
+        setTimeout(function () {
+          location.href = nextUrl;
+        }, 400);
       } catch (err) {
         el.submit.disabled = false;
         el.submit.textContent = original;
@@ -131,7 +151,8 @@
     });
 
     setMode(mode);
-    if (mode === 'register') el.name.focus(); else el.email.focus();
+    if (mode === 'register') el.name.focus();
+    else el.email.focus();
   }
 
   init();
