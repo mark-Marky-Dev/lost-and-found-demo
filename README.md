@@ -1,5 +1,8 @@
 # Campus Lost &amp; Found
 
+[![CI](https://github.com/mark-Marky-Dev/lost-and-found-demo/actions/workflows/ci.yml/badge.svg)](https://github.com/mark-Marky-Dev/lost-and-found-demo/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/mark-Marky-Dev/lost-and-found-demo/branch/main/graph/badge.svg)](https://codecov.io/gh/mark-Marky-Dev/lost-and-found-demo)
+
 A small, dependency-free website for a campus lost-and-found board. Students can
 report items they lost, post items they found, search the board, and claim an
 item with proof of ownership. Moderators can review, hide and delete listings.
@@ -170,4 +173,12 @@ To change the accent colour, edit `--blue-600` (and friends) at the top of
 npm install
 npm run lint
 npm run format:check
+npm test                # Vitest unit tests
+npm run test:coverage   # unit tests with coverage thresholds
+npx playwright install chromium
+npm run test:e2e        # Playwright login → report → claim → approve → resolve
 ```
+
+The GitHub Actions workflow in `.github/workflows/ci.yml` runs lint, format
+checks, unit tests with coverage, Playwright end-to-end tests, and deploys the
+static frontend to GitHub Pages on `main`.

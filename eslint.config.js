@@ -28,12 +28,27 @@ module.exports = [
     }
   },
   {
-    files: ['server/**/*.js', 'tests/**/*.js', '*.config.js', 'eslint.config.js'],
+    files: ['server/**/*.js', 'scripts/**/*.js', '*.config.js', 'eslint.config.js'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'commonjs',
       globals: {
         ...globals.node
+      }
+    },
+    rules: {
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      eqeqeq: ['error', 'smart']
+    }
+  },
+  {
+    files: ['tests/**/*.js', 'e2e/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: {
+        ...globals.node,
+        ...globals.browser
       }
     },
     rules: {
