@@ -11,6 +11,7 @@ playwright-report/
 blob-report/
 server/uploads/*
 !server/uploads/.gitkeep
+mysql-data/
 .vitest/
 .idea/
 .vscode/

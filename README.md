@@ -28,6 +28,21 @@ On startup the server also creates the schema and seeds demo data automatically
 when `AUTO_SETUP=true` (the default), so `npm run db:setup` is optional.
 `npm run db:reset` wipes everything and restores the demo data.
 
+**No MySQL password?** If your MySQL 8 binaries are installed locally, you can
+run a project-local MySQL instance instead of the system service. Set
+`DB_PORT=3307` and `DB_PASSWORD=campus_dev_pw` in `.env`, then:
+
+```bash
+npm run db:start         # starts/initializes mysql-data/ (git-ignored) on 127.0.0.1:3307
+npm run db:setup
+npm start                # or `npm run dev` to start the local DB and server together
+npm run db:stop          # stop the local instance when finished
+```
+
+The helper is `scripts/dev-db.js` (`db:start`, `db:stop`, `db:status`). It
+never touches the Windows `MySQL80` service, and `npm run dev` starts it
+automatically if it is not already listening.
+
 ### Demo accounts
 
 | Role      | Email               | Password     |
@@ -156,7 +171,9 @@ All endpoints return JSON and use the session cookie automatically
 │   ├── api/                 Supertest + MySQL integration tests
 │   └── unit/                jsdom tests for the browser API client
 ├── e2e/                     Playwright end-to-end lifecycle test
-├── scripts/serve-static.js  static-only preview server (no API)
+├── scripts/
+│   ├── dev-db.js            project-local MySQL start/stop helper
+│   └── serve-static.js      static-only preview server (no API)
 └── .github/workflows/ci.yml CI, MySQL service, coverage, Pages deploy
 ```
 
