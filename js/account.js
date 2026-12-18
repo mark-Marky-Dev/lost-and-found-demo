@@ -12,10 +12,10 @@
   var root = document.getElementById('accountRoot');
   var tab = 'posts';
 
-  function myClaimsSent(user) {
+  function myClaimsSent(user, items) {
     var sent = [];
-    LF.getItems().forEach(function (item) {
-      item.claims.forEach(function (claim) {
+    items.forEach(function (item) {
+      (item.claims || []).forEach(function (claim) {
         if (claim.userId === user.id) sent.push({ item: item, claim: claim });
       });
     });
@@ -66,22 +66,55 @@
     );
   }
 
-  function render() {
+  function renderLoggedOut() {
+    root.innerHTML =
+      '<div class="empty" style="margin-top:2rem">' +
+      '<div class="empty__icon">&#128274;</div>' +
+      '<h3>Please log in</h3>' +
+      '<p>Your posts and claims live in your account.</p>' +
+      '<a class="btn btn--primary" href="login.html?next=account.html">Log in</a>' +
+      '</div>';
+  }
+
+  function bindAction(selector, action, message) {
+    root.querySelectorAll(selector).forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        btn.disabled = true;
+        try {
+          await action(btn);
+          UI.toast(message, 'ok');
+          await render();
+        } catch (err) {
+          btn.disabled = false;
+          UI.toast(err.message, 'err');
+        }
+      });
+    });
+  }
+
+  async function render() {
     var user = LF.currentUser();
     if (!user) {
-      root.innerHTML =
-        '<div class="empty" style="margin-top:2rem">' +
-        '<div class="empty__icon">&#128274;</div>' +
-        '<h3>Please log in</h3>' +
-        '<p>Your posts and claims live in your account.</p>' +
-        '<a class="btn btn--primary" href="login.html?next=account.html">Log in</a>' +
-        '</div>';
+      renderLoggedOut();
       return;
     }
 
-    var body = tab === 'posts' ? V.myPosts(user) : tab === 'received' ? V.myClaimsReceived(user) : myClaimsSent(user);
+    var items;
+    try {
+      items = await LF.getItems();
+    } catch (err) {
+      UI.toast(err.message, 'err');
+      return;
+    }
 
-    root.innerHTML = V.header(user) + V.tabsView(user, tab) + body;
+    var body =
+      tab === 'posts'
+        ? V.myPosts(user, items)
+        : tab === 'received'
+          ? V.myClaimsReceived(user, items)
+          : myClaimsSent(user, items);
+
+    root.innerHTML = V.header(user, items) + V.tabsView(user, tab, items) + body;
 
     root.querySelectorAll('[data-tab]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -90,48 +123,52 @@
       });
     });
 
-    root.querySelectorAll('[data-resolve]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        LF.updateItem(btn.dataset.resolve, { status: 'resolved' });
-        UI.toast('Marked as returned.', 'ok');
-        render();
-      });
-    });
-    root.querySelectorAll('[data-reopen]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        LF.updateItem(btn.dataset.reopen, { status: 'open', claimedBy: '' });
-        UI.toast('Listing reopened.');
-        render();
-      });
-    });
-    root.querySelectorAll('[data-delete]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        if (!confirm('Delete this listing permanently? This cannot be undone.')) return;
-        LF.deleteItem(btn.dataset.delete);
-        UI.toast('Listing deleted.');
-        render();
-      });
-    });
-
-    root.querySelectorAll('[data-approve]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
+    bindAction(
+      '[data-resolve]',
+      function (btn) {
+        return LF.updateItem(btn.dataset.resolve, { status: 'resolved' });
+      },
+      'Marked as returned.'
+    );
+    bindAction(
+      '[data-reopen]',
+      function (btn) {
+        return LF.updateItem(btn.dataset.reopen, { status: 'open' });
+      },
+      'Listing reopened.'
+    );
+    bindAction(
+      '[data-delete]',
+      function (btn) {
+        if (!confirm('Delete this listing permanently? This cannot be undone.')) return Promise.resolve();
+        return LF.deleteItem(btn.dataset.delete);
+      },
+      'Listing deleted.'
+    );
+    bindAction(
+      '[data-approve]',
+      function (btn) {
         var parts = btn.dataset.approve.split('|');
-        LF.respondToClaim(parts[0], parts[1], 'approve');
-        UI.toast('Claim approved.', 'ok');
-        render();
-      });
-    });
-    root.querySelectorAll('[data-decline]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
+        return LF.respondToClaim(parts[0], parts[1], 'approve');
+      },
+      'Claim approved.'
+    );
+    bindAction(
+      '[data-decline]',
+      function (btn) {
         var parts = btn.dataset.decline.split('|');
-        LF.respondToClaim(parts[0], parts[1], 'decline');
-        UI.toast('Claim declined.');
-        render();
-      });
-    });
+        return LF.respondToClaim(parts[0], parts[1], 'decline');
+      },
+      'Claim declined.'
+    );
   }
 
-  UI.renderNav();
-  document.getElementById('year').textContent = new Date().getFullYear();
-  render();
+  async function init() {
+    await LF.ready;
+    UI.renderNav();
+    document.getElementById('year').textContent = new Date().getFullYear();
+    await render();
+  }
+
+  init();
 })();

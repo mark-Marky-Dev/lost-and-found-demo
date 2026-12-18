@@ -4,12 +4,11 @@
 (function () {
   'use strict';
 
-  var LF = window.LF;
   var UI = window.UI;
   var esc = UI.esc;
 
-  function header(user) {
-    var pending = LF.getItems().filter(function (i) {
+  function header(user, allItems) {
+    var pending = allItems.filter(function (i) {
       return (
         i.ownerId === user.id &&
         i.claims.some(function (c) {
@@ -53,8 +52,8 @@
     );
   }
 
-  function myClaimsReceived(user) {
-    var items = LF.getItems().filter(function (i) {
+  function myClaimsReceived(user, allItems) {
+    var items = allItems.filter(function (i) {
       return i.ownerId === user.id;
     });
     var withClaims = items.filter(function (i) {
@@ -135,8 +134,8 @@
       .join('');
   }
 
-  function myPosts(user) {
-    var items = LF.getItems().filter(function (i) {
+  function myPosts(user, allItems) {
+    var items = allItems.filter(function (i) {
       return i.ownerId === user.id;
     });
 
@@ -215,8 +214,8 @@
     );
   }
 
-  function tabsView(user, currentTab) {
-    var items = LF.getItems().filter(function (i) {
+  function tabsView(user, currentTab, allItems) {
+    var items = allItems.filter(function (i) {
       return i.ownerId === user.id;
     });
     var pendingTotal = items.reduce(function (n, i) {

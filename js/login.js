@@ -8,7 +8,8 @@
   var UI = window.UI;
 
   var params = new URLSearchParams(location.search);
-  var nextUrl = params.get('next') || 'index.html';
+  var requestedNext = params.get('next') || 'index.html';
+  var nextUrl = /^[a-zA-Z0-9_-]+\.html(\?[^#]*)?$/.test(requestedNext) ? requestedNext : 'index.html';
 
   var el = {
     title: document.getElementById('authTitle'),
@@ -74,7 +75,8 @@
     history.replaceState(null, '', url);
   }
 
-  function init() {
+  async function init() {
+    await LF.ready;
     UI.renderNav();
 
     // Already signed in? Offer to continue or switch accounts.
@@ -96,8 +98,13 @@
       el.tabLogin.parentElement.hidden = true;
       el.switchLine.hidden = true;
       el.title.textContent = 'Already signed in';
-      document.getElementById('switchAccount').addEventListener('click', function () {
-        LF.logout();
+      document.getElementById('switchAccount').addEventListener('click', async function () {
+        try {
+          await LF.logout();
+        } catch (err) {
+          UI.toast(err.message, 'err');
+          return;
+        }
         location.href = 'login.html?stay=1' + (nextUrl !== 'index.html' ? '&next=' + encodeURIComponent(nextUrl) : '');
       });
       return;
@@ -110,7 +117,7 @@
       setMode('register');
     });
 
-    el.form.addEventListener('submit', function (e) {
+    el.form.addEventListener('submit', async function (e) {
       e.preventDefault();
       showError('');
 
@@ -134,10 +141,10 @@
 
       try {
         if (mode === 'register') {
-          LF.register(el.name.value, email, password);
+          await LF.register(el.name.value, email, password);
           UI.toast('Account created — welcome!', 'ok');
         } else {
-          LF.login(email, password);
+          await LF.login(email, password);
           UI.toast('Logged in. Welcome back!', 'ok');
         }
         setTimeout(function () {

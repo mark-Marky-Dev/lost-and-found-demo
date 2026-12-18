@@ -4,12 +4,10 @@
 (function () {
   'use strict';
 
-  var LF = window.LF;
   var UI = window.UI;
   var esc = UI.esc;
 
-  function statsView() {
-    var items = LF.getItems();
+  function statsView(items, users) {
     var pending = items.filter(function (i) {
       return !i.approved;
     }).length;
@@ -44,13 +42,13 @@
       stat('Awaiting review', pending) +
       stat('Open claims', pendingClaims) +
       stat('Returned', returned) +
-      stat('Members', LF.getUsers().length) +
+      stat('Members', users.length) +
       '</div>'
     );
   }
 
-  function pendingView() {
-    var items = LF.getItems().filter(function (i) {
+  function pendingView(allItems) {
+    var items = allItems.filter(function (i) {
       return !i.approved;
     });
 
@@ -109,9 +107,7 @@
     );
   }
 
-  function listingsView() {
-    var items = LF.getItems();
-
+  function listingsView(items) {
     if (!items.length) {
       return '<div class="empty"><h3>No listings yet</h3><p>The board is empty.</p></div>';
     }
@@ -169,16 +165,14 @@
     );
   }
 
-  function usersView() {
-    var me = LF.currentUser();
-
+  function usersView(users, items, me) {
     return (
       '<div class="panel"><div class="table-wrap"><table class="data">' +
       '<thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead><tbody>' +
-      LF.getUsers()
+      users
         .map(function (user) {
           var isMe = me && user.id === me.id;
-          var posts = LF.getItems().filter(function (i) {
+          var posts = items.filter(function (i) {
             return i.ownerId === user.id;
           }).length;
           return (
@@ -221,9 +215,7 @@
     );
   }
 
-  function settingsView() {
-    var settings = LF.getSettings();
-
+  function settingsView(settings) {
     return (
       '<div class="panel">' +
       '<div class="panel__head"><h2>Board settings</h2></div>' +

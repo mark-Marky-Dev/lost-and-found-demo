@@ -1,4 +1,7 @@
+require('dotenv').config({ quiet: true });
 const { defineConfig, devices } = require('@playwright/test');
+
+const port = process.env.E2E_PORT || process.env.PORT || '4173';
 
 module.exports = defineConfig({
   testDir: './e2e',
@@ -7,13 +10,19 @@ module.exports = defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL: `http://127.0.0.1:${port}`,
     trace: 'on-first-retry'
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'node scripts/serve-static.js',
-    url: 'http://127.0.0.1:4173',
+    command: 'node server/db/setup-cli.js --reset && node server/server.js',
+    url: `http://127.0.0.1:${port}/api/health`,
+    env: {
+      ...process.env,
+      PORT: port,
+      NODE_ENV: process.env.NODE_ENV || 'test',
+      AUTO_SETUP: process.env.AUTO_SETUP || 'true'
+    },
     reuseExistingServer: !process.env.CI,
     timeout: 30000
   }

@@ -10,8 +10,33 @@ permissions:
 
 jobs:
   quality:
-    name: Lint, format and unit tests
+    name: Lint, format and tests
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: campus_lost_found_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -u root --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      NODE_ENV: test
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: ''
+      DB_NAME: campus_lost_found_test
+      BCRYPT_ROUNDS: 4
+      AUTO_SETUP: 'false'
+      LOGIN_RATE_LIMIT: 1000
+      REGISTER_RATE_LIMIT: 1000
+      CLAIM_RATE_LIMIT: 1000
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,6 +57,31 @@ jobs:
   e2e:
     name: Playwright end-to-end tests
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: campus_lost_found_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -u root --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      NODE_ENV: test
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: ''
+      DB_NAME: campus_lost_found_test
+      BCRYPT_ROUNDS: 4
+      AUTO_SETUP: 'true'
+      LOGIN_RATE_LIMIT: 1000
+      REGISTER_RATE_LIMIT: 1000
+      CLAIM_RATE_LIMIT: 1000
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -62,15 +112,39 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Check whether GitHub Pages is enabled
+        id: pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          status=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages")
+          if [ "$status" = "200" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::GitHub Pages is not enabled for this repository; skipping deployment."
+          fi
       - name: Prepare static site
+        if: steps.pages.outputs.enabled == 'true'
+        env:
+          LF_API_BASE: ${{ vars.LF_API_BASE }}
         run: |
           mkdir -p _site/css _site/js
           cp *.html favicon.svg og-image.svg robots.txt _site/
           cp css/*.css _site/css/
           cp js/*.js _site/js/
+          if [ -n "$LF_API_BASE" ]; then
+            printf "window.LF_API_BASE = '%s';\n" "${LF_API_BASE//\'/}" > _site/js/config.js
+          fi
       - uses: actions/configure-pages@v5
+        if: steps.pages.outputs.enabled == 'true'
       - uses: actions/upload-pages-artifact@v3
+        if: steps.pages.outputs.enabled == 'true'
         with:
           path: _site
       - id: deployment
+        if: steps.pages.outputs.enabled == 'true'
         uses: actions/deploy-pages@v4

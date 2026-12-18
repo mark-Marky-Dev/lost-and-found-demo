@@ -12,8 +12,15 @@
   var root = document.getElementById('itemRoot');
   var itemId = new URLSearchParams(location.search).get('id');
 
-  function reload() {
-    var item = LF.getItem(itemId);
+  async function reload() {
+    var item;
+    try {
+      item = await LF.getItem(itemId);
+    } catch (err) {
+      UI.toast(err.message, 'err');
+      V.showMissing();
+      return;
+    }
     if (!item || !LF.isVisible(item)) {
       V.showMissing();
       return;
@@ -111,92 +118,131 @@
     wire(item);
   }
 
+  function bindAction(selector, action, message) {
+    var btn = root.querySelector(selector);
+    if (!btn) return;
+    btn.addEventListener('click', async function () {
+      btn.disabled = true;
+      try {
+        await action();
+        UI.toast(message, 'ok');
+        await reload();
+      } catch (err) {
+        btn.disabled = false;
+        UI.toast(err.message, 'err');
+      }
+    });
+  }
+
   function wire(item) {
     var claimFormEl = document.getElementById('claimForm');
     if (claimFormEl) {
-      claimFormEl.addEventListener('submit', function (e) {
+      claimFormEl.addEventListener('submit', async function (e) {
         e.preventDefault();
+        var form = e.currentTarget;
+        var button = form.querySelector('button[type="submit"]');
         var msg = document.getElementById('claimMsg').value.trim();
         if (msg.length < 10) {
           UI.toast('Please add a little more detail to your claim.', 'warn');
           return;
         }
+        button.disabled = true;
         try {
-          LF.addClaim(item.id, msg);
+          await LF.addClaim(item.id, msg);
           UI.toast('Claim sent to the poster.', 'ok');
-          reload();
+          await reload();
         } catch (err) {
+          button.disabled = false;
           UI.toast(err.message, 'err');
         }
       });
     }
 
     root.querySelectorAll('[data-approve]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        LF.respondToClaim(item.id, btn.dataset.approve, 'approve');
-        UI.toast('Claim approved — the item is now marked as claimed.', 'ok');
-        reload();
+      btn.addEventListener('click', async function () {
+        btn.disabled = true;
+        try {
+          await LF.respondToClaim(item.id, btn.dataset.approve, 'approve');
+          UI.toast('Claim approved — the item is now marked as claimed.', 'ok');
+          await reload();
+        } catch (err) {
+          btn.disabled = false;
+          UI.toast(err.message, 'err');
+        }
       });
     });
 
     root.querySelectorAll('[data-decline]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        LF.respondToClaim(item.id, btn.dataset.decline, 'decline');
-        UI.toast('Claim declined.');
-        reload();
+      btn.addEventListener('click', async function () {
+        btn.disabled = true;
+        try {
+          await LF.respondToClaim(item.id, btn.dataset.decline, 'decline');
+          UI.toast('Claim declined.');
+          await reload();
+        } catch (err) {
+          btn.disabled = false;
+          UI.toast(err.message, 'err');
+        }
       });
     });
 
-    var resolve = root.querySelector('[data-resolve]');
-    if (resolve) {
-      resolve.addEventListener('click', function () {
-        LF.updateItem(item.id, { status: 'resolved' });
-        UI.toast('Marked as returned.', 'ok');
-        reload();
-      });
-    }
+    bindAction(
+      '[data-resolve]',
+      function () {
+        return LF.updateItem(item.id, { status: 'resolved' });
+      },
+      'Marked as returned.'
+    );
 
-    var reopen = root.querySelector('[data-reopen]');
-    if (reopen) {
-      reopen.addEventListener('click', function () {
-        LF.updateItem(item.id, { status: 'open', claimedBy: '' });
-        UI.toast('Listing is open again.');
-        reload();
-      });
-    }
+    bindAction(
+      '[data-reopen]',
+      function () {
+        return LF.updateItem(item.id, { status: 'open' });
+      },
+      'Listing is open again.'
+    );
+
+    bindAction(
+      '[data-hide]',
+      function () {
+        return LF.updateItem(item.id, { approved: false });
+      },
+      'Listing hidden from the board.'
+    );
+
+    bindAction(
+      '[data-approve-post]',
+      function () {
+        return LF.updateItem(item.id, { approved: true });
+      },
+      'Listing approved.'
+    );
 
     var del = root.querySelector('[data-delete]');
     if (del) {
-      del.addEventListener('click', function () {
+      del.addEventListener('click', async function () {
         if (!confirm('Delete this listing permanently?')) return;
-        LF.deleteItem(item.id);
-        UI.toast('Listing deleted.');
-        setTimeout(function () {
-          location.href = 'account.html';
-        }, 400);
-      });
-    }
-
-    var hide = root.querySelector('[data-hide]');
-    if (hide) {
-      hide.addEventListener('click', function () {
-        LF.updateItem(item.id, { approved: false });
-        UI.toast('Listing hidden from the board.');
-        reload();
-      });
-    }
-
-    var approvePost = root.querySelector('[data-approve-post]');
-    if (approvePost) {
-      approvePost.addEventListener('click', function () {
-        LF.updateItem(item.id, { approved: true });
-        UI.toast('Listing approved.', 'ok');
-        reload();
+        del.disabled = true;
+        try {
+          await LF.deleteItem(item.id);
+          UI.toast('Listing deleted.');
+          setTimeout(function () {
+            location.href = 'account.html';
+          }, 400);
+        } catch (err) {
+          del.disabled = false;
+          UI.toast(err.message, 'err');
+        }
       });
     }
   }
 
-  UI.renderNav();
-  document.getElementById('year').textContent = new Date().getFullYear();
-  reload();
+  async function init() {
+    await LF.ready;
+    UI.renderNav();
+    document.getElementById('year').textContent = new Date().getFullYear();
+    await reload();
+  }
+
+  init();
 })();

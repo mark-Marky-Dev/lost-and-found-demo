@@ -10,6 +10,7 @@
 
   var root = document.getElementById('adminRoot');
   var tab = 'pending';
+  var state = { items: [], users: [], settings: { autoApprove: true } };
 
   function forbidden() {
     root.innerHTML =
@@ -21,9 +22,35 @@
       '</div>';
   }
 
-  function render() {
+  function bindAction(selector, action, message) {
+    root.querySelectorAll(selector).forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        btn.disabled = true;
+        try {
+          await action(btn);
+          UI.toast(message, 'ok');
+          await render();
+        } catch (err) {
+          btn.disabled = false;
+          UI.toast(err.message, 'err');
+        }
+      });
+    });
+  }
+
+  async function render() {
     if (!LF.isAdmin()) {
       forbidden();
+      return;
+    }
+
+    try {
+      var loaded = await Promise.all([LF.getItems(), LF.getUsers(), LF.getSettings()]);
+      state.items = loaded[0];
+      state.users = loaded[1];
+      state.settings = loaded[2];
+    } catch (err) {
+      UI.toast(err.message, 'err');
       return;
     }
 
@@ -31,7 +58,7 @@
       [
         'pending',
         'Awaiting review',
-        LF.getItems().filter(function (i) {
+        state.items.filter(function (i) {
           return !i.approved;
         }).length
       ],
@@ -42,15 +69,15 @@
 
     var body =
       tab === 'pending'
-        ? V.pendingView()
+        ? V.pendingView(state.items)
         : tab === 'listings'
-          ? V.listingsView()
+          ? V.listingsView(state.items)
           : tab === 'users'
-            ? V.usersView()
-            : V.settingsView();
+            ? V.usersView(state.users, state.items, LF.currentUser())
+            : V.settingsView(state.settings);
 
     root.innerHTML =
-      V.statsView() +
+      V.statsView(state.items, state.users) +
       '<div class="filter-chips" role="tablist" aria-label="Admin sections">' +
       tabs
         .map(function (t) {
@@ -80,63 +107,70 @@
       });
     });
 
-    root.querySelectorAll('[data-approve]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        LF.updateItem(btn.dataset.approve, { approved: true });
-        UI.toast('Listing approved and published.', 'ok');
-        render();
-      });
-    });
-
-    root.querySelectorAll('[data-hide]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        LF.updateItem(btn.dataset.hide, { approved: false });
-        UI.toast('Listing hidden from the board.');
-        render();
-      });
-    });
-
-    root.querySelectorAll('[data-delete]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        if (!confirm('Delete this listing permanently?')) return;
-        LF.deleteItem(btn.dataset.delete);
-        UI.toast('Listing deleted.');
-        render();
-      });
-    });
-
-    root.querySelectorAll('[data-role]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var user = LF.getUsers().find(function (u) {
+    bindAction(
+      '[data-approve]',
+      function (btn) {
+        return LF.updateItem(btn.dataset.approve, { approved: true });
+      },
+      'Listing approved and published.'
+    );
+    bindAction(
+      '[data-hide]',
+      function (btn) {
+        return LF.updateItem(btn.dataset.hide, { approved: false });
+      },
+      'Listing hidden from the board.'
+    );
+    bindAction(
+      '[data-delete]',
+      function (btn) {
+        if (!confirm('Delete this listing permanently?')) return Promise.resolve();
+        return LF.deleteItem(btn.dataset.delete);
+      },
+      'Listing deleted.'
+    );
+    bindAction(
+      '[data-role]',
+      function (btn) {
+        var user = state.users.find(function (u) {
           return u.id === btn.dataset.role;
         });
-        if (!user) return;
-        LF.updateUser(user.id, { role: user.role === 'admin' ? 'user' : 'admin' });
-        UI.toast('Role updated for ' + user.name + '.', 'ok');
-        render();
-      });
-    });
-
-    root.querySelectorAll('[data-deluser]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
+        if (!user) return Promise.resolve();
+        return LF.updateUser(user.id, { role: user.role === 'admin' ? 'user' : 'admin' });
+      },
+      'Role updated.'
+    );
+    bindAction(
+      '[data-deluser]',
+      function (btn) {
         var me = LF.currentUser();
-        if (me && me.id === btn.dataset.deluser) return;
-        var user = LF.getUsers().find(function (u) {
+        if (me && me.id === btn.dataset.deluser) return Promise.resolve();
+        var user = state.users.find(function (u) {
           return u.id === btn.dataset.deluser;
         });
-        if (!user) return;
-        if (!confirm('Remove ' + user.name + '? Their listings stay on the board but they lose access.')) return;
-        LF.deleteUser(user.id);
-        UI.toast('Member removed.');
-        render();
-      });
-    });
+        if (!user) return Promise.resolve();
+        if (!confirm('Remove ' + user.name + '? Their listings stay on the board but they lose access.')) {
+          return Promise.resolve();
+        }
+        return LF.deleteUser(user.id);
+      },
+      'Member removed.'
+    );
 
     var auto = document.getElementById('autoApprove');
     if (auto) {
-      auto.addEventListener('change', function () {
-        LF.saveSettings({ autoApprove: auto.checked });
-        UI.toast('Auto-approval ' + (auto.checked ? 'enabled' : 'disabled') + '.', 'ok');
+      auto.addEventListener('change', async function () {
+        auto.disabled = true;
+        try {
+          var settings = await LF.saveSettings({ autoApprove: auto.checked });
+          state.settings = settings;
+          UI.toast('Auto-approval ' + (auto.checked ? 'enabled' : 'disabled') + '.', 'ok');
+        } catch (err) {
+          auto.checked = !auto.checked;
+          UI.toast(err.message, 'err');
+        } finally {
+          auto.disabled = false;
+        }
       });
     }
 
@@ -145,8 +179,8 @@
       exportBtn.addEventListener('click', function () {
         var data = {
           exportedAt: new Date().toISOString(),
-          listings: LF.getItems(),
-          members: LF.getUsers().map(function (u) {
+          listings: state.items,
+          members: state.users.map(function (u) {
             return { id: u.id, name: u.name, email: u.email, role: u.role, createdAt: u.createdAt };
           })
         };
@@ -167,18 +201,29 @@
 
     var resetBtn = document.getElementById('resetBtn');
     if (resetBtn) {
-      resetBtn.addEventListener('click', function () {
+      resetBtn.addEventListener('click', async function () {
         if (!confirm('Reset everything and restore the demo data? You will be logged out.')) return;
-        LF.resetAll();
-        UI.toast('Demo data restored.');
-        setTimeout(function () {
-          location.href = 'index.html';
-        }, 600);
+        resetBtn.disabled = true;
+        try {
+          await LF.resetAll();
+          UI.toast('Demo data restored.');
+          setTimeout(function () {
+            location.href = 'index.html';
+          }, 600);
+        } catch (err) {
+          resetBtn.disabled = false;
+          UI.toast(err.message, 'err');
+        }
       });
     }
   }
 
-  UI.renderNav();
-  document.getElementById('year').textContent = new Date().getFullYear();
-  render();
+  async function init() {
+    await LF.ready;
+    UI.renderNav();
+    document.getElementById('year').textContent = new Date().getFullYear();
+    await render();
+  }
+
+  init();
 })();

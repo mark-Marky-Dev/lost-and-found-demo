@@ -158,7 +158,8 @@
 
   /* ---------------------------------------------------------------- init */
 
-  function init() {
+  async function init() {
+    await LF.ready;
     UI.renderNav();
     document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -235,7 +236,7 @@
       if (file) handleFile(file);
     });
 
-    el.form.addEventListener('submit', function (e) {
+    el.form.addEventListener('submit', async function (e) {
       e.preventDefault();
       showError('');
 
@@ -256,7 +257,7 @@
       el.submitBtn.textContent = 'Publishing…';
 
       try {
-        var item = LF.createItem({
+        var item = await LF.createItem({
           type: currentType(),
           title: el.title.value,
           category: el.category.value,
@@ -275,11 +276,7 @@
       } catch (err) {
         el.submitBtn.disabled = false;
         el.submitBtn.textContent = 'Publish listing';
-        if (err.code === 'storage-full') {
-          showError('Browser storage is full. Try a smaller photo or delete some older listings.');
-        } else {
-          showError(err.message || 'Something went wrong. Please try again.');
-        }
+        showError(err.message || 'Something went wrong. Please try again.');
       }
     });
   }

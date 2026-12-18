@@ -9,8 +9,8 @@ coverage/
 test-results/
 playwright-report/
 blob-report/
-server/uploads/
-!.gitkeep
+server/uploads/*
+!server/uploads/.gitkeep
 .vitest/
 .idea/
 .vscode/

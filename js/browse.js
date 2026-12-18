@@ -9,7 +9,7 @@
 
   var state = {
     q: '',
-    type: '', // '' | 'lost' | 'found'
+    type: '',
     category: '',
     status: '',
     sort: 'newest'
@@ -29,8 +29,6 @@
     heroSearch: document.getElementById('heroSearch'),
     heroQuery: document.getElementById('heroQuery')
   };
-
-  /* ------------------------------------------------------------- helpers */
 
   function readUrl() {
     var p = new URLSearchParams(location.search);
@@ -63,8 +61,8 @@
       });
   }
 
-  function applyFilters() {
-    var list = LF.visibleItems().filter(function (item) {
+  function applyFilters(all) {
+    var list = all.filter(function (item) {
       if (state.type && item.type !== state.type) return false;
       if (state.category && item.category !== state.category) return false;
       if (state.status && item.status !== state.status) return false;
@@ -87,10 +85,7 @@
     return list;
   }
 
-  /* --------------------------------------------------------------- render */
-
-  function renderStats() {
-    var all = LF.visibleItems();
+  function renderStats(all) {
     var lost = all.filter(function (i) {
       return i.type === 'lost';
     }).length;
@@ -101,15 +96,14 @@
       return i.status === 'resolved';
     }).length;
 
-    el.stats.innerHTML = stat(returned, 'items returned') + stat(lost, 'lost reports') + stat(found, 'found reports');
-
     function stat(value, label) {
       return '<div class="hero__stat"><b>' + value + '</b>' + label + '</div>';
     }
+
+    el.stats.innerHTML = stat(returned, 'items returned') + stat(lost, 'lost reports') + stat(found, 'found reports');
   }
 
-  function renderChips() {
-    var all = LF.visibleItems();
+  function renderChips(all) {
     var counts = {
       '': all.length,
       lost: all.filter(function (i) {
@@ -130,8 +124,7 @@
         return (
           '<button type="button" class="chip" data-type="' +
           opt[0] +
-          '"' +
-          ' aria-pressed="' +
+          '" aria-pressed="' +
           (state.type === opt[0] ? 'true' : 'false') +
           '">' +
           opt[1] +
@@ -150,8 +143,7 @@
     });
   }
 
-  function renderSummary(list) {
-    var total = LF.visibleItems().length;
+  function renderSummary(list, total) {
     var bits = [];
     if (state.q) bits.push('matching “' + state.q + '”');
     if (state.type) bits.push(state.type);
@@ -202,11 +194,20 @@
     }
   }
 
-  function render() {
-    var list = applyFilters();
-    renderChips();
-    renderSummary(list);
-    renderStats();
+  async function render() {
+    var all;
+    try {
+      all = await LF.getItems();
+    } catch (err) {
+      UI.toast(err.message, 'err');
+      el.summary.textContent = 'Could not load listings.';
+      return;
+    }
+
+    var list = applyFilters(all);
+    renderChips(all);
+    renderSummary(list, all.length);
+    renderStats(all);
 
     if (!list.length) {
       el.cards.innerHTML = '';
@@ -225,9 +226,8 @@
     writeUrl();
   }
 
-  /* ---------------------------------------------------------------- init */
-
-  function init() {
+  async function init() {
+    await LF.ready;
     UI.renderNav();
     document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -239,7 +239,6 @@
 
     readUrl();
 
-    // Filter form changes are live; submit is just a no-op navigation guard.
     el.filters.addEventListener('input', function (e) {
       if (e.target === el.q) state.q = e.target.value.trim();
       if (e.target === el.category) state.category = e.target.value;
